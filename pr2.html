@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Events</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--army:#4B5320;--army2:#6B8E23;--green:#4CAF50;--t:.3s}
+        body{font-family:Arial,sans-serif;display:flex;background:#f5f5f5}
+        aside{width:280px;background:linear-gradient(135deg,var(--army),#2c3113);color:#fff;padding:30px 20px;height:100vh;overflow-y:auto;position:fixed}
+        .header h1{font-size:1.3rem;text-align:center;margin-bottom:20px}
+        .slider-line{height:6px;background:rgba(255,255,255,.2);border-radius:10px;position:relative;margin:20px 0}
+        .slider-thumb{width:20px;height:20px;background:var(--green);border-radius:50%;position:absolute;top:50%;transform:translateY(-50%);cursor:grab}
+        .menu{margin-top:30px}
+        .menu-item{display:flex;align-items:center;padding:15px 20px;color:rgba(255,255,255,.8);border-radius:10px;margin-bottom:10px;transition:var(--t);cursor:pointer}
+        .menu-item i{margin-right:15px}
+        .menu-item:hover{background:rgba(255,255,255,.1);transform:translateX(5px)}
+        .menu-item.active{background:var(--green);color:#fff}
+        .main-content{margin-left:280px;flex:1;padding:40px;min-height:100vh}
+        .page-content{display:none}
+        .page-content.active{display:block;animation:fadeIn .3s}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .placeholder-page{text-align:center;padding:100px 20px;background:#fff;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.1)}
+        .placeholder-page h1{font-size:3rem;color:var(--army)}
+        .page-header{text-align:center;margin-bottom:40px}
+        .page-header h1{font-size:2.5rem;color:var(--army);margin-bottom:10px}
+        .section-title{font-size:1.8rem;color:var(--army2);margin:30px 0 20px;padding-bottom:10px;border-bottom:3px solid var(--green)}
+        #eventForm{background:#fff;padding:30px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.1);margin-bottom:40px}
+        #eventForm input,#eventForm textarea{width:100%;padding:15px;margin-bottom:15px;border:2px solid #e0e0e0;border-radius:10px;font:1rem Arial;transition:var(--t)}
+        #eventForm input:focus,#eventForm textarea:focus{outline:0;border-color:var(--green);box-shadow:0 0 10px rgba(76,175,80,.2)}
+        #eventForm textarea{min-height:100px;resize:vertical}
+        #eventForm button{background:var(--green);color:#fff;padding:15px;border:0;border-radius:10px;font-size:1.1rem;font-weight:bold;cursor:pointer;width:100%;transition:var(--t)}
+        #eventForm button:hover{background:var(--army2);transform:translateY(-2px)}
+        .events{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:25px}
+        .event-card{background:#fff;padding:25px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.1);transition:var(--t);border-left:5px solid var(--green)}
+        .event-card:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,.15)}
+        .event-card h3{color:var(--army);margin-bottom:15px}
+        .event-card p{color:#666;margin-bottom:10px}
+        .event-card button{background:var(--green);color:#fff;padding:10px 20px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;margin-top:15px;width:100%;transition:var(--t)}
+        .event-card button:hover{background:var(--army2)}
+        #event-detail{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:1000;padding:20px}
+        #detail-box{background:#fff;padding:40px;border-radius:20px;max-width:800px;width:100%;max-height:90vh;overflow-y:auto}
+        #detail-box h2{color:var(--army);font-size:2rem;margin-bottom:20px;padding-bottom:15px;border-bottom:3px solid var(--green)}
+        #detail-box p{color:#555;line-height:1.8;margin-bottom:20px}
+        .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:30px 0}
+        .info-item{background:#f5f5f5;padding:15px;border-radius:10px;border-left:4px solid var(--green)}
+        .info-item strong{display:block;color:var(--army);margin-bottom:5px}
+        .detail-section{margin:25px 0;padding:20px;background:#f9f9f9;border-radius:10px}
+        .detail-section h3{color:var(--army2);margin-bottom:15px}
+        .detail-section ul{list-style:none}
+        .detail-section li,.program-item{padding:12px;margin-bottom:10px;background:#fff;border-radius:8px;border-left:4px solid var(--green)}
+        #close-btn{background:#e74c3c;color:#fff;padding:12px 30px;border:0;border-radius:10px;cursor:pointer;font-weight:bold;margin-top:25px;width:100%;transition:var(--t)}
+        #close-btn:hover{background:#c0392b}
+        @media(max-width:768px){
+            aside{width:100%;height:auto;position:relative}
+            .main-content{margin-left:0;padding:20px}
+            .events{grid-template-columns:1fr}
+            .info-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="header">
+            <h1>Scientific Events</h1>
+            <div class="slider-line">
+                <div class="slider-thumb"></div>
+            </div>
+        </div>
+        <nav class="menu">
+            <a class="menu-item" data-page="dashboard"><i class="fas fa-bars"></i><span>Dashboard</span></a>
+            <a class="menu-item" data-page="settings"><i class="fas fa-cog"></i><span>Settings</span></a>
+            <a class="menu-item" data-page="profile"><i class="fas fa-user"></i><span>Profile</span></a>
+            <a class="menu-item" data-page="projects"><i class="fas fa-diagram-project"></i><span>Projects</span></a>
+            <a class="menu-item active" data-page="courses"><i class="fas fa-graduation-cap"></i><span>Events</span></a>
+            <a class="menu-item" data-page="friends"><i class="fas fa-user-group"></i><span>Friends</span></a>
+            <a class="menu-item" data-page="files"><i class="fas fa-file"></i><span>Files</span></a>
+            <a class="menu-item" data-page="plans"><i class="fas fa-credit-card"></i><span>Plans</span></a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <div id="dashboard" class="page-content"><div class="placeholder-page"><h1>📊 Dashboard</h1><p>Welcome to your dashboard</p></div></div>
+        <div id="settings" class="page-content"><div class="placeholder-page"><h1>⚙️ Settings</h1><p>Manage your settings</p></div></div>
+        <div id="profile" class="page-content"><div class="placeholder-page"><h1>👤 Profile</h1><p>View your profile</p></div></div>
+        <div id="projects" class="page-content"><div class="placeholder-page"><h1>📁 Projects</h1><p>Your projects</p></div></div>
+        
+        <div id="courses" class="page-content active">
+            <div class="page-header">
+                <h1>🔬 Scientific Events</h1>
+                <p>Organize Scientific Conferences & Symposiums</p>
+            </div>
+            <h2 class="section-title">✨ Create Event</h2>
+            <form id="eventForm">
+                <input type="text" placeholder="📝 Title" id="title" required>
+                <textarea placeholder="📄 Description" id="description" required></textarea>
+                <input type="date" id="date" required>
+                <input type="text" placeholder="📍 Location" id="location" required>
+                <input type="text" placeholder="🔬 Theme" id="theme" required>
+                <input type="text" placeholder="📞 Contact" id="contact" required>
+                <textarea placeholder="👥 Committee (one per line)" id="committee"></textarea>
+                <textarea placeholder="🎤 Speakers (one per line)" id="speakers"></textarea>
+                <textarea placeholder="📋 Program" id="program"></textarea>
+                <textarea placeholder="💡 Sessions (one per line)" id="sessions"></textarea>
+                <input type="url" placeholder="🔗 Registration Link" id="registrationLink">
+                <button type="submit">➕ Add Event</button>
+            </form>
+            <h2 class="section-title">📅 Events</h2>
+            <div class="events" id="eventList"></div>
+        </div>
+
+        <div id="friends" class="page-content"><div class="placeholder-page"><h1>👥 Friends</h1><p>Connect with friends</p></div></div>
+        <div id="files" class="page-content"><div class="placeholder-page"><h1>📄 Files</h1><p>Your files</p></div></div>
+        <div id="plans" class="page-content"><div class="placeholder-page"><h1>💳 Plans</h1><p>Subscription plans</p></div></div>
+    </div>
+
+    <div id="event-detail">
+        <div id="detail-box">
+            <h2 id="detail-title"></h2>
+            <p id="detail-description"></p>
+            <div class="info-grid">
+                <div class="info-item"><strong>📅 Date</strong><span id="detail-date"></span></div>
+                <div class="info-item"><strong>📍 Location</strong><span id="detail-location"></span></div>
+                <div class="info-item"><strong>🔬 Theme</strong><span id="detail-theme"></span></div>
+                <div class="info-item"><strong>📞 Contact</strong><span id="detail-contact"></span></div>
+            </div>
+            <div class="detail-section" id="program-section"><h3>📋 Program</h3><div id="detail-program"></div></div>
+            <div class="detail-section" id="speakers-section"><h3>🎤 Speakers</h3><ul id="detail-speakers"></ul></div>
+            <div class="detail-section" id="sessions-section"><h3>💡 Sessions</h3><ul id="detail-sessions"></ul></div>
+            <div class="detail-section" id="committee-section"><h3>👥 Committee</h3><ul id="detail-committee"></ul></div>
+            <div id="registration-section"></div>
+            <button id="close-btn">❌ Close</button>
+        </div>
+    </div>
+
+    <script>
+        const $=(s,a=document)=>a.querySelector(s);
+        const $$=(s,a=document)=>a.querySelectorAll(s);
+        
+        $$('.menu-item').forEach(i=>i.onclick=e=>{
+            e.preventDefault();
+            $$('.menu-item').forEach(m=>m.classList.remove('active'));
+            $$('.page-content').forEach(p=>p.classList.remove('active'));
+            i.classList.add('active');
+            $('#'+i.dataset.page).classList.add('active');
+        });
+
+        const thumb=$('.slider-thumb'),line=$('.slider-line');
+        let drag=false;
+        thumb.onmousedown=()=>drag=true;
+        document.onmousemove=e=>{if(drag){let r=line.getBoundingClientRect(),x=Math.max(0,Math.min(e.clientX-r.left,r.width));thumb.style.left=`${x/r.width*100}%`}};
+        document.onmouseup=()=>drag=false;
+
+        const form=$('#eventForm'),list=$('#eventList'),popup=$('#event-detail');
+        
+        form.onsubmit=e=>{
+            e.preventDefault();
+            const ev={title:title.value,description:description.value,date:date.value,location:location.value,theme:theme.value,contact:contact.value,committee:committee.value,speakers:speakers.value,program:program.value,sessions:sessions.value,registrationLink:registrationLink.value};
+            const card=document.createElement('div');
+            card.className='event-card';
+            card.innerHTML=`<h3>🔬 ${ev.title}</h3><p>${ev.description.substring(0,100)}...</p><p style="color:#2a5298;font-weight:600;margin-top:10px">📅 ${ev.date}</p><p style="color:#2a5298;font-weight:600">📍 ${ev.location}</p><button onclick='showDetails(${JSON.stringify(JSON.stringify(ev))})'>👁️ View</button>`;
+            list.appendChild(card);
+            form.reset();
+        };
+
+        window.showDetails=ev=>{
+            ev=JSON.parse(ev);
+            popup.style.display='flex';
+            $('#detail-title').innerText=ev.title;
+            $('#detail-description').innerText=ev.description;
+            $('#detail-date').innerText=ev.date;
+            $('#detail-location').innerText=ev.location;
+            $('#detail-theme').innerText=ev.theme;
+            $('#detail-contact').innerText=ev.contact;
+
+            const show=(id,html)=>{const el=$(id);if(html){el.style.display='block';el.innerHTML=html}else el.style.display='none'};
+            
+            show('#program-section',ev.program?ev.program.split('\n').filter(l=>l.trim()).map(l=>`<div class="program-item">⏰ ${l}</div>`).join(''):'');
+            show('#detail-program',ev.program?ev.program.split('\n').filter(l=>l.trim()).map(l=>`<div class="program-item">⏰ ${l}</div>`).join(''):'');
+            show('#speakers-section',ev.speakers?ev.speakers.split('\n').filter(l=>l.trim()).map(s=>`<li>🎤 ${s}</li>`).join(''):'');
+            show('#detail-speakers',ev.speakers?ev.speakers.split('\n').filter(l=>l.trim()).map(s=>`<li>🎤 ${s}</li>`).join(''):'');
+            show('#sessions-section',ev.sessions?ev.sessions.split('\n').filter(l=>l.trim()).map(s=>`<li>💡 ${s}</li>`).join(''):'');
+            show('#detail-sessions',ev.sessions?ev.sessions.split('\n').filter(l=>l.trim()).map(s=>`<li>💡 ${s}</li>`).join(''):'');
+            show('#committee-section',ev.committee?ev.committee.split('\n').filter(l=>l.trim()).map(c=>`<li>👥 ${c}</li>`).join(''):'');
+            show('#detail-committee',ev.committee?ev.committee.split('\n').filter(l=>l.trim()).map(c=>`<li>👥 ${c}</li>`).join(''):'');
+            
+            $('#registration-section').innerHTML=ev.registrationLink?`<a href="${ev.registrationLink}" target="_blank" style="display:inline-block;background:var(--green);color:#fff;padding:12px 30px;border-radius:10px;font-weight:bold;text-decoration:none;margin-top:25px">🔗 Register</a>`:'';
+        };
+
+        $('#close-btn').onclick=()=>popup.style.display='none';
+        popup.onclick=e=>e.target===popup&&(popup.style.display='none');
+    </script>
+</body>
+</html>
